@@ -13,9 +13,9 @@ export default grammar({
   extras: ($) => [/\s/, $.comment],
 
   rules: {
-    source_file: ($) => repeat($.statement),
+    source_file: ($) => repeat(choice($.statement, $.cycle_directive)),
 
-    statement: ($) => choice($.cycle_directive, $.operator),
+    statement: ($) => choice($.operator, $.block),
 
     operator: ($) =>
       choice(
@@ -46,6 +46,29 @@ export default grammar({
         $.binary_signal_expression,
         $.comporator,
       ),
+
+    block: ($) =>
+      choice(
+        seq(
+          "DOF",
+          optional(/\w+/),
+          ":",
+          $.signal_expression,
+          repeat($.statement),
+          "ENDF",
+          optional(/\w+/),
+        ),
+        seq(
+          "DOE",
+          optional(/\w+/),
+          ":",
+          optional($.signal_expression),
+          repeat($.statement),
+          "ENDE",
+          optional(/\w+/),
+        ),
+      ),
+
     // only one unary operand
     not_expression: ($) => seq("/", $._signal_operand),
     paren_expression: ($) => seq("(", $.signal_expression, ")"),
