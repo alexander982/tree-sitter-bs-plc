@@ -6,11 +6,10 @@
       "camelcase": "BsPlc",
       "title": "BS PLC",
       "scope": "source.bs_plc",
-      "file-types": [
-        "bs_plc"
-      ],
+      "file-types": [""],
       "injection-regex": "^bs_plc$",
-      "class-name": "TreeSitterBsPlc"
+      "class-name": "TreeSitterBsPlc",
+      "first-line-regex": "bsplc"
     }
   ],
   "metadata": {
@@ -20,13 +19,11 @@
     "authors": [
       {
         "name": "Alexander Kozlov",
-        "email": "asmailiks@gmail.com",
-        "url": ""
+        "email": "asmailiks@gmail.com"
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter/tree-sitter-bs_plc",
-      "funding": ""
+      "repository": "https://github.com/tree-sitter/tree-sitter-bs_plc"
     }
   },
   "bindings": {
