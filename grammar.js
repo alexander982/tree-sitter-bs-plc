@@ -10,8 +10,49 @@
 export default grammar({
   name: "bs_plc",
 
+  extras: ($) => [/\s/, $.comment],
+
   rules: {
-    // TODO: add the actual grammar rules
-    source_file: $ => "hello"
-  }
+    source_file: ($) => repeat($.statement),
+
+    statement: ($) => choice($.cycle_directive, $.operator),
+
+    operator: ($) =>
+      choice(
+        $.signal_operator,
+        // word_operator
+      ),
+
+    signal_operator: ($) => seq($._signal_operand, "=", $.signal_expression),
+
+    _signal_operand: ($) => choice($.symbol, $.signal, $.pulse),
+
+    signal_expression: ($) =>
+      choice(
+        $._signal_operand,
+        $.paren_expression,
+        $.not_expression,
+        $.binary_signal_expression,
+      ),
+    // only one unary operand
+    not_expression: ($) => seq("/", $._signal_operand),
+    paren_expression: ($) => seq("(", $.signal_expression, ")"),
+
+    binary_signal_expression: ($) =>
+      choice(
+        prec.left(2, seq($.signal_expression, "*", $.signal_expression)),
+        prec.left(1, seq($.signal_expression, "+", $.signal_expression)),
+        prec.left(1, seq($.signal_expression, "&", $.signal_expression)),
+      ),
+
+    symbol: ($) => /![a-zA-Z0-9@#\.'\?]+/,
+
+    signal: ($) => /[IU]\d{1,3}[AKNT]\d{1,2}/,
+
+    pulse: ($) => /P]d{1,2}/,
+
+    cycle_directive: ($) => "$",
+
+    comment: ($) => seq(";", /.*/),
+  },
 });
