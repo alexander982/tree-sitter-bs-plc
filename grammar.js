@@ -27,12 +27,24 @@ export default grammar({
 
     _signal_operand: ($) => choice($.symbol, $.signal, $.pulse),
 
+    _word_operand: ($) => choice($.symbol, $.word),
+
+    comporator: ($) =>
+      seq(
+        "[",
+        choice($._word_operand, $.number),
+        choice(">", "=", "<"),
+        choice($._word_operand, $.number),
+        "]",
+      ),
+
     signal_expression: ($) =>
       choice(
         $._signal_operand,
         $.paren_expression,
         $.not_expression,
         $.binary_signal_expression,
+        $.comporator,
       ),
     // only one unary operand
     not_expression: ($) => seq("/", $._signal_operand),
@@ -49,7 +61,11 @@ export default grammar({
 
     signal: ($) => /[IU]\d{1,3}[AKNT]\d{1,2}/,
 
-    pulse: ($) => /P]d{1,2}/,
+    word: ($) => /W\d{1,3}[AKNT]\d{1}/,
+
+    number: ($) => /[0-9A-F]{1,3}[DOH]?/,
+
+    pulse: ($) => /P\d{1,2}/,
 
     cycle_directive: ($) => "$",
 
