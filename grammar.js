@@ -26,7 +26,7 @@ export default grammar({
     word_operator: ($) => seq($._word_operand, "=", $.word_expression),
 
     _signal_operand: ($) =>
-      choice($.symbol, $.signal, $.pulse, $.counter_input),
+      choice($.symbol, $.signal, $.pulse, $.counter_input, $.timer_input),
 
     _word_operand: ($) => choice($.symbol, $.word, $.counter_word),
 
@@ -39,6 +39,14 @@ export default grammar({
       ),
 
     counter_word: ($) => seq($.counter, field("field", "W")),
+
+    timer: ($) => seq("T", /\d{1,3}/),
+
+    timer_input: ($) =>
+      choice(
+        seq($.timer, "I", "(", choice($._word_operand, $.number), ")"),
+        seq($.timer, /[AUD]/),
+      ),
 
     comporator: ($) =>
       seq(
