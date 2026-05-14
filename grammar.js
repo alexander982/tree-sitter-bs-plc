@@ -64,6 +64,7 @@ export default grammar({
         $.not_expression,
         $.binary_signal_expression,
         $.comporator,
+        $.signal_function,
       ),
 
     word_expression: ($) =>
@@ -72,6 +73,7 @@ export default grammar({
         $._word_operand,
         $.arithmetic_expression,
         $.word_binary_expression,
+        $.word_function,
       ),
 
     arithmetic_expression: ($) =>
@@ -89,6 +91,31 @@ export default grammar({
         prec.left(1, seq($.word_expression, "+", $.word_expression)),
         prec.left(1, seq($.word_expression, "&", $.word_expression)),
       ),
+
+    _word_param: ($) => choice($._word_operand, $.number),
+
+    word_function: ($) =>
+      choice(
+        seq(
+          choice("ENC", "DEC", "BCD", "BIN", "HIG", "LOW", "XCH"),
+          "(",
+          $._word_operand,
+          ")",
+        ),
+        seq("[", "ABS", "(", $.arithmetic_expression, ")", "]"),
+        seq(
+          "MUX",
+          "(",
+          seq($._word_param, repeat(seq(",", $._word_param))),
+          ")",
+          ",",
+          "(",
+          seq($._signal_operand, repeat(seq(",", $._signal_operand))),
+          ")",
+        ),
+      ),
+
+    signal_function: ($) => seq("SGN", $.arithmetic_expression),
 
     block: ($) =>
       choice(
