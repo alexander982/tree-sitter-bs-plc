@@ -25,9 +25,20 @@ export default grammar({
 
     word_operator: ($) => seq($._word_operand, "=", $.word_expression),
 
-    _signal_operand: ($) => choice($.symbol, $.signal, $.pulse),
+    _signal_operand: ($) =>
+      choice($.symbol, $.signal, $.pulse, $.counter_input),
 
-    _word_operand: ($) => choice($.symbol, $.word),
+    _word_operand: ($) => choice($.symbol, $.word, $.counter_word),
+
+    counter: ($) => seq("C", /\d{1,2}/),
+
+    counter_input: ($) =>
+      choice(
+        seq($.counter, "I", "(", choice($._word_operand, $.number), ")"),
+        seq($.counter, /[RZA]/),
+      ),
+
+    counter_word: ($) => seq($.counter, field("field", "W")),
 
     comporator: ($) =>
       seq(
@@ -112,7 +123,7 @@ export default grammar({
 
     word: ($) => /W\d{1,3}[AKNT]\d{1}/,
 
-    number: ($) => /[0-9A-F]{1,3}[DOH]?/,
+    number: ($) => /[0-9][0-9A-F]{0,2}[DOH]?/,
 
     pulse: ($) => /P\d{1,2}/,
 
