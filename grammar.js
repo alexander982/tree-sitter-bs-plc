@@ -12,18 +12,18 @@ export default grammar({
 
   extras: ($) => [/\s/, $.comment],
 
+  conflicts: ($) => [[$._signal_operand, $._word_operand]],
+
   rules: {
     source_file: ($) => repeat(choice($.statement, $.cycle_directive)),
 
     statement: ($) => choice($.operator, $.block),
 
-    operator: ($) =>
-      choice(
-        $.signal_operator,
-        // word_operator
-      ),
+    operator: ($) => choice($.signal_operator, $.word_operator),
 
     signal_operator: ($) => seq($._signal_operand, "=", $.signal_expression),
+
+    word_operator: ($) => seq($._word_operand, "=", $.word_expression),
 
     _signal_operand: ($) => choice($.symbol, $.signal, $.pulse),
 
@@ -47,6 +47,30 @@ export default grammar({
         $.comporator,
       ),
 
+    word_expression: ($) =>
+      choice(
+        $.number,
+        $._word_operand,
+        $.arithmetic_expression,
+        $.word_binary_expression,
+      ),
+
+    arithmetic_expression: ($) =>
+      seq(
+        "[",
+        choice($._word_operand, $.number),
+        choice("+", "-"),
+        choice($._word_operand, $.number),
+        "]",
+      ),
+
+    word_binary_expression: ($) =>
+      choice(
+        prec.left(2, seq($.word_expression, "*", $.word_expression)),
+        prec.left(1, seq($.word_expression, "+", $.word_expression)),
+        prec.left(1, seq($.word_expression, "&", $.word_expression)),
+      ),
+
     block: ($) =>
       choice(
         seq(
@@ -57,6 +81,7 @@ export default grammar({
           repeat($.statement),
           "ENDF",
           optional(/\w+/),
+          /[\n\r]/,
         ),
         seq(
           "DOE",
@@ -66,6 +91,7 @@ export default grammar({
           repeat($.statement),
           "ENDE",
           optional(/\w+/),
+          /[\n\r]/,
         ),
       ),
 
