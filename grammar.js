@@ -107,7 +107,7 @@ export default grammar({
       ),
 
     // only one unary operand
-    not_expression: ($) => seq("/", $._signal_operand),
+    not_expression: ($) => seq("/", $.signal_expression),
     paren_expression: ($) => seq("(", $.signal_expression, ")"),
 
     binary_signal_expression: ($) =>
