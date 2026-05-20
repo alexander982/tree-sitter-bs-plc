@@ -23,7 +23,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter/tree-sitter-bs_plc"
+      "repository": "https://github.com/alexander982/tree-sitter-bs-plc"
     }
   },
   "bindings": {
